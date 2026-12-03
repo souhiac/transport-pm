@@ -100,7 +100,7 @@ stateDiagram-v2
 ## Code structure
 
 ```text
-src/souhi/Transport/
+src/
 ├── Transport.php              # PMMP plugin and transport activation
 ├── NetworkTransport.php       # PMMP NetworkInterface adapter
 ├── NetworkInterface.php       # sessions, I/O and server-side processing
