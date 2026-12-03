@@ -231,7 +231,7 @@ final class ProxyNetworkInterface implements NetworkInterface
 
             try {
                 $pk->decode($stream);
-            } catch (PacketDecodeException|DataDecodeException $e) {
+            } catch (PacketDecodeException $e) {
                 $this->server->getLogger()->debug('Closed socket with id(' . $socketId . ') because packet was invalid: ' . $e->getMessage());
                 $this->close($socketId, 'Invalid Packet');
                 return;

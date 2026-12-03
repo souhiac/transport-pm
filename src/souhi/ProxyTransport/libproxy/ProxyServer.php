@@ -460,7 +460,7 @@ class ProxyServer
 
                 try {
                     $pk->decode($stream);
-                } catch (PacketDecodeException|DataDecodeException $e) {
+                } catch (PacketDecodeException $e) {
                     $this->logger->debug('Closed socket with id(' . $socketId . ') because packet was invalid: ' . $e->getMessage());
                     $this->closeSocket($socketId, 'Invalid Packet');
                     continue;
@@ -556,7 +556,7 @@ class ProxyServer
 
             try {
                 $pk->decode($stream);
-            } catch (PacketDecodeException|DataDecodeException $e) {
+            } catch (PacketDecodeException $e) {
                 $this->logger->debug('Closed socket with id(' . $socketId . ') because TCP packet was invalid: ' . $e->getMessage());
                 $this->closeSocket($socketId, 'Invalid Packet');
                 return;
