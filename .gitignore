@@ -2,3 +2,4 @@
 stubs/
 vendor/
 .build/
+composer.phar

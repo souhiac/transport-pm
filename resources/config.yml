@@ -1,0 +1,7 @@
+# Secret key shared between the external proxy and this PMMP server to authenticate HandshakePacket.
+# Must match the key configured on the proxy side.
+secret-key: "change-me"
+
+# Maximum time (in seconds) allowed for the proxy to complete HandshakePacket + LoginPacket
+# after opening a TCP connection.
+handshake-timeout: 5
