@@ -1,6 +1,6 @@
 {
-  "name": "souhiac/proxytransport",
-  "description": "Transport layer extension for PMMP to utilize raw TCP instead of RakNet",
+  "name": "souhiac/transport",
+  "description": "Raw TCP transport layer for PocketMine-MP and WaterdogPE",
   "license": "GPL-3.0-or-later",
   "type": "project",
   "require": {
@@ -10,6 +10,7 @@
     "ext-sockets": "*"
   },
   "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.86",
     "phpstan/phpstan": "^2.0",
     "axolotl-pm/pocketmine-mp": "^5.51"
   },
@@ -17,6 +18,13 @@
     "psr-4": {
       "": ["src"]
     }
+  },
+  "scripts": {
+    "build": "@php -d phar.readonly=0 build/phar.php",
+    "csfixer": "@php build/php-cs-fixer.php",
+    "csfixer-check": "@php build/php-cs-fixer.php --dry-run",
+    "analyze": "@php build/phpstan.php --dry-run",
+    "qa": "@php build/qa.php"
   },
   "minimum-stability": "dev",
   "prefer-stable": true

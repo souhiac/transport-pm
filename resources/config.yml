@@ -1,7 +1,35 @@
-# Secret key shared between the external proxy and this PMMP server to authenticate HandshakePacket.
-# Must match the key configured on the proxy side.
+# Secret key shared between transport-wd and this PocketMine-MP server.
+# It is used only to authenticate the v2 handshake; it is never sent over TCP.
 secret-key: "change-me"
 
-# Maximum time (in seconds) allowed for the proxy to complete HandshakePacket + LoginPacket
+# Maximum time (in seconds) allowed to complete the v2 handshake + encrypted LoginPacket
 # after opening a TCP connection.
 handshake-timeout: 5
+
+# Maximum Transport frame size in bytes. Must match transport-wd.
+max-frame-bytes: 2097152
+
+# Maximum decompressed Bedrock batch size. Protects against compression bombs.
+max-decompressed-batch-bytes: 2097152
+
+# Maximum Bedrock packets accepted inside one batch.
+max-packets-per-batch: 100
+
+# Per-connection event-loop budgets.
+max-frames-per-cycle: 16
+max-read-bytes-per-cycle: 262144
+
+# Maximum queued outbound bytes per connection before it is closed.
+outbound-queue-bytes: 4194304
+
+# Transport latency probe settings.
+ping-interval-ms: 2000
+ping-timeout-ms: 10000
+
+# Socket/event-loop settings.
+select-timeout-seconds: 1
+listen-backlog: 128
+max-connections: 1024
+tcp-send-buffer-bytes: 8388608
+tcp-receive-buffer-bytes: 8388608
+tcp-no-delay: true

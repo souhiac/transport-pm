@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace souhi\Transport\packet;
+
+use pmmp\encoding\DataDecodeException;
+use pmmp\encoding\VarInt;
+use SplFixedArray;
+use function substr;
+
+class PacketPool
+{
+    /** @var self|null */
+    protected static ?PacketPool $instance = null;
+    /** @var SplFixedArray<TransportPacket> */
+    protected SplFixedArray $pool;
+
+    public function __construct()
+    {
+        $this->pool = new SplFixedArray(256);
+
+        $this->registerPacket(new LoginPacket());
+        $this->registerPacket(new DisconnectPacket());
+        $this->registerPacket(new ForwardPacket());
+        $this->registerPacket(new HandshakePacket());
+        $this->registerPacket(new LatencyPacket());
+    }
+
+    public function registerPacket(TransportPacket $packet): void
+    {
+        $this->pool[$packet->pid()] = clone $packet;
+    }
+
+    public static function getInstance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self;
+        }
+        return self::$instance;
+    }
+
+    /**
+     * @throws DataDecodeException
+     */
+    public function getPacket(string $buffer, int $offset = 0): ?TransportPacket
+    {
+        return $this->getPacketById(VarInt::unpackUnsignedInt($offset === 0 ? $buffer : substr($buffer, $offset)));
+    }
+
+    public function getPacketById(int $pid): ?TransportPacket
+    {
+        return isset($this->pool[$pid]) ? clone $this->pool[$pid] : null;
+    }
+}

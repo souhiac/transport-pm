@@ -2,4 +2,8 @@
 stubs/
 vendor/
 .build/
+work/
 composer.phar
+.claude/
+server.log
+build/Transport.phar

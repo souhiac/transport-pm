@@ -1,5 +1,5 @@
-name: ProxyTransport
+name: Transport
 version: 1.0
-main: souhi\ProxyTransport\ProxyTransport
+main: souhi\Transport\Transport
 api: [5.51.0]
 authors: ["Zwuiix-cmd", "SenseiTarzan"]
