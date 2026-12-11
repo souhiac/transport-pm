@@ -666,11 +666,8 @@ class TransportServer
                 if (++$count > $this->config->getMaxPacketsPerBatch()) {
                     throw new PacketHandlingException("Too many packets in batch");
                 }
-                $packet = PacketPool::getInstance()->getPacket($buffer);
-                if ($packet === null) {
-                    $this->logger->debug("Connection $socketId sent an unknown Bedrock packet");
-                    throw new PacketHandlingException("Unknown packet received");
-                }
+                // Plugin packet registrations live in the main thread's PacketPool. This worker
+                // only validates batch framing; the main thread resolves and validates each ID.
                 $this->sendDataPacketToMain($socketId, $buffer);
             }
         } catch (PacketDecodeException|DataDecodeException $e) {
