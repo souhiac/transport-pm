@@ -1,5 +1,5 @@
 name: Transport
-version: 1.0.1
+version: 1.0.2
 main: souhi\Transport\Transport
 src-namespace-prefix: souhi\Transport
 api: [5.51.0]
