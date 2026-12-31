@@ -12,6 +12,7 @@ use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
 use pmmp\thread\Thread as NativeThread;
 use pmmp\thread\ThreadSafeArray;
+use pocketmine\lang\KnownTranslationFactory;
 use pocketmine\network\FilterNoisyPacketException;
 use pocketmine\network\mcpe\compression\ZlibCompressor;
 use pocketmine\network\mcpe\convert\TypeConverter;
@@ -41,6 +42,7 @@ use souhi\Transport\packet\PacketInterface;
 use souhi\Transport\packet\TransportBoundPacket;
 use souhi\Transport\packet\PacketPool as TransportPacketPool;
 use souhi\Transport\packet\ServerBoundPacket;
+use Throwable;
 use function base64_encode;
 use function bin2hex;
 use function max;
@@ -234,6 +236,31 @@ final class NetworkInterface implements PmmpNetworkInterface
             $this->close($socketId, 'Error handling a Packet (Server)');
 
             $this->server->getLogger()->logException($exception);
+        } catch (Throwable $exception) {
+            $this->server->getLogger()->logException($exception);
+            $this->disconnectWithInternalError($socketId);
+        }
+    }
+
+    private function disconnectWithInternalError(int $socketId): void
+    {
+        $session = $this->getSession($socketId);
+        if ($session !== null && $session->isConnected()) {
+            try {
+                $session->disconnectWithError(
+                    reason: 'Internal server error',
+                    disconnectScreenMessage: KnownTranslationFactory::pocketmine_disconnect_error_internal()
+                );
+                return;
+            } catch (Throwable $disconnectException) {
+                $this->server->getLogger()->logException($disconnectException);
+            }
+        }
+
+        try {
+            $this->close($socketId, 'Internal server error');
+        } catch (Throwable $closeException) {
+            $this->server->getLogger()->logException($closeException);
         }
     }
 
@@ -254,6 +281,14 @@ final class NetworkInterface implements PmmpNetworkInterface
             throw PacketHandlingException::wrap($e, 'Error processing ' . $packet->getName());
         } catch (FilterNoisyPacketException) {
             // noisy repeated packet ignored
+        } catch (Throwable $e) {
+            $session->getLogger()->debug($packet->getName() . ': ' . base64_encode($payload));
+            $session->getLogger()->logException($e);
+            $session->disconnectWithError(
+                reason: 'Internal server error',
+                disconnectScreenMessage: KnownTranslationFactory::pocketmine_disconnect_error_internal()
+            );
+            return;
         }
         $this->receiveBytes += strlen($payload);
     }
@@ -284,8 +319,11 @@ final class NetworkInterface implements PmmpNetworkInterface
              * {@link NetworkSession::tryDisconnect()} is calling the current method when calls {@link PacketSender::close()}
              */
             $disconnectGuard = true;
-            $session->onClientDisconnect($reason);
-            $disconnectGuard = false;
+            try {
+                $session->onClientDisconnect($reason);
+            } finally {
+                $disconnectGuard = false;
+            }
         }
 
         if (!$fromThread) {
